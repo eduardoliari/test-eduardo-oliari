@@ -22,6 +22,57 @@ namespace Ambev.DeveloperEvaluation.ORM.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Ambev.DeveloperEvaluation.Domain.Entities.Sale", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BranchId").HasColumnType("integer");
+                    b.Property<string>("BranchName").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<int>("CustomerId").HasColumnType("integer");
+                    b.Property<string>("CustomerName").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<bool>("IsCancelled").HasColumnType("boolean");
+                    b.Property<DateTime>("SaleDate").HasColumnType("timestamp with time zone");
+                    b.Property<string>("SaleNumber").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<decimal>("TotalAmount").HasPrecision(28, 2).HasColumnType("numeric(28,2)");
+                    b.Property<DateTime?>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
+
+                    b.HasKey("Id");
+                    b.HasIndex("SaleNumber").IsUnique();
+                    b.ToTable("Sales", (string)null);
+                });
+
+            modelBuilder.Entity("Ambev.DeveloperEvaluation.Domain.Entities.SaleItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("DiscountPercentage").HasPrecision(5, 2).HasColumnType("numeric(5,2)");
+                    b.Property<bool>("IsCancelled").HasColumnType("boolean");
+                    b.Property<int>("ProductId").HasColumnType("integer");
+                    b.Property<string>("ProductName").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<int>("Quantity").HasColumnType("integer");
+                    b.Property<int>("SaleId").HasColumnType("integer");
+                    b.Property<decimal>("TotalAmount").HasPrecision(28, 2).HasColumnType("numeric(28,2)");
+                    b.Property<decimal>("UnitPrice").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+                    b.HasIndex("SaleId", "ProductId").IsUnique();
+                    b.ToTable("SaleItems", (string)null);
+                });
+
             modelBuilder.Entity("Ambev.DeveloperEvaluation.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -62,6 +113,20 @@ namespace Ambev.DeveloperEvaluation.ORM.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("Ambev.DeveloperEvaluation.Domain.Entities.SaleItem", b =>
+                {
+                    b.HasOne("Ambev.DeveloperEvaluation.Domain.Entities.Sale", null)
+                        .WithMany("Items")
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Ambev.DeveloperEvaluation.Domain.Entities.Sale", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

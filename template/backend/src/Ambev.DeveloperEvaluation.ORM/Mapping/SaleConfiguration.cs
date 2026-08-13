@@ -1,0 +1,30 @@
+using Ambev.DeveloperEvaluation.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Ambev.DeveloperEvaluation.ORM.Mapping;
+
+public class SaleConfiguration : IEntityTypeConfiguration<Sale>
+{
+    public void Configure(EntityTypeBuilder<Sale> builder)
+    {
+        builder.ToTable("Sales");
+        builder.HasKey(sale => sale.Id);
+        builder.Property(sale => sale.Id).ValueGeneratedOnAdd();
+        builder.Property(sale => sale.SaleNumber).IsRequired().HasMaxLength(50);
+        builder.HasIndex(sale => sale.SaleNumber).IsUnique();
+        builder.Property(sale => sale.SaleDate).IsRequired();
+        builder.Property(sale => sale.CustomerId).IsRequired();
+        builder.Property(sale => sale.CustomerName).IsRequired().HasMaxLength(150);
+        builder.Property(sale => sale.BranchId).IsRequired();
+        builder.Property(sale => sale.BranchName).IsRequired().HasMaxLength(150);
+        builder.Property(sale => sale.TotalAmount).HasPrecision(28, 2);
+        builder.Property(sale => sale.CreatedAt).IsRequired();
+        builder.Property(sale => sale.Version).IsConcurrencyToken().IsRequired().HasDefaultValue(1L);
+        builder.HasMany(sale => sale.Items)
+            .WithOne()
+            .HasForeignKey(item => item.SaleId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(sale => sale.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
